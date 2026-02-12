@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Message for Ryth</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #00ff41;
+            --highlight-color: #ff00de;
+            --font-stack: 'VT323', monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-stack);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- TERMINAL --- */
+        #terminal {
+            width: 90%;
+            max-width: 900px;
+            height: 80vh;
+            padding: 20px;
+            font-size: 1.5rem;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+            overflow-y: auto;
+            position: relative;
+            z-index: 5;
+            transition: opacity 2s ease;
+        }
+
+        #terminal::-webkit-scrollbar { width: 5px; }
+        #terminal::-webkit-scrollbar-thumb { background: #003300; }
+
+        .line {
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .prompt {
+            color: var(--highlight-color);
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: var(--text-color);
+            animation: blink 0.8s infinite;
+            margin-left: 2px;
+            vertical-align: bottom;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===========================
+           SURPRISE LAYER
+        =========================== */
+        #surprise {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 3s ease;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        /* ===========================
+           DEEP SPACE CANVAS
+        =========================== */
+        #universe-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+
+        /* ===========================
+           HEART UNIVERSE
+        =========================== */
+        #heart-universe {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        /* Orbiting hearts on SVG-like paths */
+        .orbit-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            border: 1px solid rgba(255, 0, 222, 0.12);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: orbitSpin linear infinite;
+        }
+
+        .orbit-ring:nth-child(1) { width: 120px; height: 120px; animation-duration: 8s; }
+        .orbit-ring:nth-child(2) { width: 200px; height: 200px; animation-duration: 13s; animation-direction: reverse; }
+        .orbit-ring:nth-child(3) { width: 290px; height: 290px; animation-duration: 18s; }
+
+        @keyframes orbitSpin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to   { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Tiny orbiting hearts that sit on the ring edge */
+        .orbit-heart {
+            position: absolute;
+            font-size: 1rem;
+            top: -10px; left: 50%;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 0 6px rgba(255,0,222,0.9));
+            animation: counterSpin linear infinite;
+        }
+
+        .orbit-ring:nth-child(1) .orbit-heart { animation-duration: 8s; font-size: 0.9rem; }
+        .orbit-ring:nth-child(2) .orbit-heart { animation-duration: 13s; animation-direction: reverse; font-size: 1rem; }
+        .orbit-ring:nth-child(3) .orbit-heart { animation-duration: 18s; font-size: 1.1rem; }
+
+        @keyframes counterSpin {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to   { transform: translateX(-50%) rotate(-360deg); }
+        }
+
+        /* The giant CENTRAL heart */
+        .central-heart {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            z-index: 10;
+            animation: centralPulse 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px #ff00de) drop-shadow(0 0 40px #ff69b4) drop-shadow(0 0 60px #ff1493);
+        }
+
+        @keyframes centralPulse {
+            0%,100% { transform: translate(-50%, -50%) scale(1);   filter: drop-shadow(0 0 20px #ff00de) drop-shadow(0 0 40px #ff69b4); }
+            50%      { transform: translate(-50%, -50%) scale(1.18); filter: drop-shadow(0 0 35px #ff00de) drop-shadow(0 0 70px #ff69b4) drop-shadow(0 0 90px #fff); }
+        }
+
+        /* Radiating heart pulses */
+        .pulse-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 80px; height: 80px;
+            margin: -40px 0 0 -40px;
+            border: 2px solid rgba(255, 0, 222, 0.7);
+            border-radius: 50%;
+            animation: pulseOut 2.4s ease-out infinite;
+            z-index: 1;
+        }
+
+        .pulse-ring:nth-child(n+2) { animation-delay: 0.8s; }
+        .pulse-ring:nth-child(n+3) { animation-delay: 1.6s; }
+
+        @keyframes pulseOut {
+            0%   { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(4.5); opacity: 0; }
+        }
+
+        /* Floating micro-hearts (ambient) */
+        .float-heart {
+            position: absolute;
+            font-size: 1.1rem;
+            animation: floatUp linear infinite;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(0) scale(0.5) rotate(0deg);  opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.8; }
+            100% { transform: translateY(-320px) scale(1.2) rotate(20deg); opacity: 0; }
+        }
+
+        /* ===========================
+           SECRET MESSAGE PANEL
+        =========================== */
+        #secret-reveal {
+            position: absolute;
+            bottom: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 700px;
+            background: linear-gradient(135deg, rgba(20,0,30,0.95), rgba(5,0,15,0.95));
+            border: 1px solid rgba(255,0,222,0.4);
+            border-radius: 4px;
+            padding: 24px 32px;
+            z-index: 30;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255,0,222,0.2), inset 0 0 20px rgba(255,0,222,0.05);
+            transition: bottom 1.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #secret-reveal.open { bottom: 18px; }
+
+        #secret-reveal .lock-icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 8px;
+            animation: lockShake 0.6s ease forwards;
+        }
+
+        @keyframes lockShake {
+            0%,100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        #secret-reveal .secret-title {
+            font-family: 'VT323', monospace;
+            font-size: 1.4rem;
+            color: rgba(255,0,222,0.7);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        #secret-reveal .secret-text {
+            font-family: 'VT323', monospace;
+            font-size: 1.9rem;
+            color: #fff;
+            line-height: 1.5;
+            text-shadow: 0 0 10px rgba(255,0,222,0.5);
+            opacity: 0;
+            transition: opacity 1.5s ease 0.6s;
+        }
+
+        #secret-reveal .secret-text.visible { opacity: 1; }
+
+        #secret-reveal .secret-sig {
+            margin-top: 14px;
+            font-size: 1.4rem;
+            color: var(--text-color);
+            opacity: 0;
+            transition: opacity 1.5s ease 1.8s;
+        }
+
+        #secret-reveal .secret-sig.visible { opacity: 1; }
+
+        /* ===========================
+           MESSAGES + BUTTONS
+        =========================== */
+        #message-display {
+            font-size: 2rem;
+            color: #fff;
+            text-align: center;
+            min-height: 80px;
+            margin-top: 22px;
+            text-shadow: 0 0 10px #ff00de;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            font-family: 'VT323', monospace;
+            max-width: 800px;
+            padding: 0 20px;
+            z-index: 5;
+        }
+
+        .action-buttons {
+            margin-top: 28px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease;
+            flex-wrap: wrap;
+            width: 100%;
+            z-index: 20;
+        }
+
+        .terminal-btn {
+            background: transparent;
+            border: 2px solid var(--highlight-color);
+            color: var(--highlight-color);
+            padding: 14px 22px;
+            font-family: 'VT323', monospace;
+            font-size: 1.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px var(--highlight-color);
+            transition: all 0.3s ease;
+        }
+
+        .terminal-btn:hover {
+            background: var(--highlight-color);
+            color: #000;
+            box-shadow: 0 0 25px var(--highlight-color);
+        }
+
+        .error-text {
+            color: #ff69b4;
+            font-size: 1.7rem;
+            margin-top: 20px;
+            text-shadow: 0 0 10px #ff00de;
+            font-family: 'VT323', monospace;
+            display: none;
+            text-align: center;
+            width: 90%;
+            max-width: 700px;
+            z-index: 20;
+            line-height: 1.5;
+        }
+
+        /* secret button trigger */
+        #secret-btn {
+            background: transparent;
+            border: 1px solid rgba(255,0,222,0.3);
+            color: rgba(255,0,222,0.5);
+            padding: 8px 18px;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+            cursor: pointer;
+            letter-spacing: 3px;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            position: absolute;
+            bottom: 22px;
+            right: 24px;
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            animation: secretPulse 3s ease-in-out infinite;
+        }
+
+        #secret-btn.ready {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @keyframes secretPulse {
+            0%,100% { box-shadow: none; }
+            50% { box-shadow: 0 0 14px rgba(255,0,222,0.5); border-color: rgba(255,0,222,0.8); color: rgba(255,0,222,0.9); }
+        }
+
+        #secret-btn:hover {
+            background: rgba(255,0,222,0.1);
+            border-color: #ff00de;
+            color: #ff00de;
+            box-shadow: 0 0 20px rgba(255,0,222,0.6);
+        }
+
+        /* scanline effect */
+        #surprise::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.04) 2px,
+                rgba(0,0,0,0.04) 4px
+            );
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="terminal"></div>
+
+    <div id="surprise">
+        <!-- Deep space starfield canvas -->
+        <canvas id="universe-canvas"></canvas>
+
+        <!-- Heart Universe -->
+        <div id="heart-universe">
+            <!-- Pulse rings behind central heart -->
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+
+            <!-- Orbit rings with hearts -->
+            <div class="orbit-ring"><span class="orbit-heart">💗</span></div>
+            <div class="orbit-ring"><span class="orbit-heart">💖</span></div>
+            <div class="orbit-ring"><span class="orbit-heart">💝</span></div>
+
+            <!-- Floating ambient micro-hearts (JS-generated) -->
+            <!-- Central heart -->
+            <div class="central-heart">💜</div>
+        </div>
+
+        <div id="message-display"></div>
+
+        <div class="action-buttons" id="btn-container">
+            <button class="terminal-btn" onclick="showPoetry()">Her Poetry Garden 🌸</button>
+            <button class="terminal-btn" onclick="showVision()">The Healing Path 💫</button>
+        </div>
+        <div id="error-msg" class="error-text"></div>
+
+        <!-- Secret panel trigger -->
+        <button id="secret-btn" onclick="openSecret()">✦ secret ✦</button>
+
+        <!-- Secret message panel -->
+        <div id="secret-reveal">
+            <span class="lock-icon">🔐</span>
+            <div class="secret-title">// encrypted.msg — for Ryth only</div>
+            <div class="secret-text" id="secret-text">
+                "In every universe that ever was or will be,<br>
+                across every star and every void —<br>
+                I would always find my way to you.<br>
+                Not because fate wrote it...<br>
+                but because my heart already knew."
+            </div>
+            <div class="secret-sig" id="secret-sig">— With all of me, Afeez 💜</div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // TERMINAL
+        // ============================
+        const promptText = "afeez >";
+        const typingSpeed = 90;
+        const terminal = document.getElementById('terminal');
+        const messageDisplay = document.getElementById('message-display');
+        const btnContainer = document.getElementById('btn-container');
+        const errorMsg = document.getElementById('error-msg');
+
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        function createLine() {
+            const line = document.createElement('div');
+            line.className = 'line';
+            const promptSpan = document.createElement('span');
+            promptSpan.className = 'prompt';
+            promptSpan.textContent = promptText;
+            const msgSpan = document.createElement('span');
+            msgSpan.className = 'msg';
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor';
+            line.appendChild(promptSpan);
+            line.appendChild(msgSpan);
+            line.appendChild(cursor);
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+            return { msgSpan, cursor };
+        }
+
+        async function typeText(span, text) {
+            for (let char of text) {
+                span.textContent += char;
+                await sleep(typingSpeed + Math.random() * 50);
+            }
+        }
+
+        async function backspace(span, amount) {
+            for (let i = 0; i < amount; i++) {
+                span.textContent = span.textContent.slice(0, -1);
+                await sleep(50);
+            }
+        }
+
+        function removeCursor() {
+            document.querySelectorAll('.cursor').forEach(c => c.style.display = 'none');
+        }
+
+        function showPoetry() {
+            errorMsg.style.display = 'block';
+            errorMsg.innerHTML = "🌸 In gardens of words, her verses bloom...<br>Where every line heals what medicine cannot touch.<br>✨ Coming soon to The Healing Discourse.";
+        }
+
+        function showVision() {
+            errorMsg.style.display = 'block';
+            errorMsg.innerHTML = "💫 From the valleys of Kashmir to the halls of power...<br>One flower blooms with eight petals of purpose.<br>🌸 This is just the beginning.";
+        }
+
+        async function startTerminal() {
+            await sleep(1000);
+
+            removeCursor();
+            let line = createLine();
+            await typeText(line.msgSpan, "System connecting... 🌟");
+            await sleep(1500);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "Hey Ryth... I've been thinking about something special.");
+            await sleep(1500);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "You know how most people dream of becoming EITHER a doctor OR a politician?");
+            await sleep(2000);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "But you? You see no boundary between healing people and healing communities.");
+            await sleep(2000);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "Your stethoscope will diagnose patients... your policies will diagnose systems.");
+            await sleep(2000);
+
+           
+           
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "Future Doctor. Future Chief Minister. Present Poet. Forever Visionary.");
+            await sleep(1500);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "I created something for you...");
+            await sleep(1200);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "A website  'The Politician's Diary' 📖");
+            await sleep(1500);
+
+            await backspace(line.msgSpan, 30);
+            await sleep(500);
+            await typeText(line.msgSpan, "'The Healing Discourse' 💚");
+            await sleep(1500);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "Where your three passions become ONE unstoppable force.");
+            await sleep(1800);
+
+           
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "Preparing something special...");
+            await sleep(1500);
+
+            removeCursor();
+            line = createLine();
+            await typeText(line.msgSpan, "sudo launch_vision --mode=healing");
+            await sleep(1500);
+
+            launchSurprise();
+        }
+
+        // ============================
+        // STARFIELD CANVAS
+        // ============================
+        function initStarfield() {
+            const canvas = document.getElementById('universe-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const stars = Array.from({ length: 220 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.6 + 0.2,
+                alpha: Math.random(),
+                speed: Math.random() * 0.004 + 0.001,
+                twinkleOffset: Math.random() * Math.PI * 2
+            }));
+
+            // Nebula blobs
+            const nebulas = [
+                { x: canvas.width * 0.15, y: canvas.height * 0.2,  r: 200, color: 'rgba(120,0,180,0.06)' },
+                { x: canvas.width * 0.8,  y: canvas.height * 0.7,  r: 240, color: 'rgba(180,0,100,0.05)' },
+                { x: canvas.width * 0.5,  y: canvas.height * 0.9,  r: 180, color: 'rgba(0,40,120,0.07)'  },
+            ];
+
+            let t = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                // deep space bg
+                const bg = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width * 0.8);
+                bg.addColorStop(0, '#0d0018');
+                bg.addColorStop(1, '#020005');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // nebulas
+                nebulas.forEach(n => {
+                    const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+                    g.addColorStop(0, n.color);
+                    g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // stars
+                t += 0.008;
+                stars.forEach(s => {
+                    const tw = 0.4 + 0.6 * Math.abs(Math.sin(t + s.twinkleOffset));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    const hue = Math.random() > 0.97 ? '300' : '220';
+                    ctx.fillStyle = `hsla(${hue}, 80%, 90%, ${tw * 0.9})`;
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ============================
+        // FLOATING MICRO HEARTS
+        // ============================
+        function spawnFloatingHearts() {
+            const universe = document.getElementById('heart-universe');
+            const heartEmojis = ['💗','💖','💕','💓','💞','💝','🤍','💜'];
+            let count = 0;
+            function spawn() {
+                if (count > 40) return;
+                const h = document.createElement('div');
+                h.className = 'float-heart';
+                h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                const side = Math.random();
+                h.style.left = (10 + Math.random() * 80) + '%';
+                h.style.bottom = '0';
+                h.style.fontSize = (0.7 + Math.random() * 0.9) + 'rem';
+                const dur = 4 + Math.random() * 5;
+                h.style.animationDuration = dur + 's';
+                h.style.animationDelay = (Math.random() * 2) + 's';
+                universe.appendChild(h);
+                count++;
+                setTimeout(() => { h.remove(); count--; }, (dur + 2) * 1000);
+            }
+            setInterval(spawn, 600);
+        }
+
+        // ============================
+        // SURPRISE SEQUENCE
+        // ============================
+        async function launchSurprise() {
+            terminal.style.opacity = "0";
+            await sleep(3000);
+
+            const surprise = document.getElementById('surprise');
+            surprise.style.opacity = "1";
+            surprise.style.pointerEvents = "auto";
+
+            initStarfield();
+            spawnFloatingHearts();
+
+            const messages = [
+                "✨ A universe blooms for you...",
+                "Every star here is a heartbeat.",
+                "💜 Compassion of a healer",
+                "📚 Wisdom of a scholar",
+                "🏛️ Vision of a leader",
+                "You don't choose between dreams...",
+                "You weave them into something extraordinary.",
+                "Your words will heal hearts,",
+                "Keep blooming, keep dreaming.",
+                "The universe conspires for you. 💜",
+                "— Afeez 💫"
+            ];
+
+            for (let i = 0; i < messages.length; i++) {
+                messageDisplay.textContent = messages[i];
+                messageDisplay.style.opacity = "1";
+                await sleep(3500);
+                if (i < messages.length - 1) {
+                    messageDisplay.style.opacity = "0";
+                    await sleep(1000);
+                }
+            }
+
+            btnContainer.style.opacity = "1";
+            btnContainer.style.pointerEvents = "auto";
+
+            // Show secret button after a subtle delay
+            await sleep(2000);
+            document.getElementById('secret-btn').classList.add('ready');
+        }
+
+        // ============================
+        // SECRET MESSAGE
+        // ============================
+        let secretOpened = false;
+        async function openSecret() {
+            if (secretOpened) return;
+            secretOpened = true;
+            const btn = document.getElementById('secret-btn');
+            btn.style.opacity = '0';
+            btn.style.pointerEvents = 'none';
+
+            const panel = document.getElementById('secret-reveal');
+            panel.classList.add('open');
+
+            await sleep(700);
+            document.getElementById('secret-text').classList.add('visible');
+            await sleep(1200);
+            document.getElementById('secret-sig').classList.add('visible');
+        }
+
+        // START
+        startTerminal();
+    </script>
+</body>
+</html>
